@@ -342,6 +342,8 @@ class Settings(BaseSettings):
     TRIAL_ACTIVATION_PRICE: int = 0
     TRIAL_USER_TAG: str | None = None
     TRIAL_DISABLED_FOR: str = 'none'  # none, email, telegram, all
+    # Новый пользователь бота получает бесплатный триал сразу после регистрации, без кнопки.
+    TRIAL_AUTO_ACTIVATE_ON_REGISTRATION: bool = False
     # Лёгкий триал для аккаунтов без Telegram (якоря): короткая проверка с потолком расходов.
     # Выключен по умолчанию: без флага поведение триала не меняется. Подробности — docs/lite-trial.md.
     TRIAL_LITE_ENABLED: bool = False

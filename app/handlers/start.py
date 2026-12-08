@@ -580,6 +580,28 @@ async def _delete_message_later(bot, chat_id: int, message_id: int, delay: int =
         logger.debug('Не удалось удалить эфемерное сообщение', message_id=message_id, error=str(error))
 
 
+async def _auto_activate_trial_after_registration(db, state, user, answer_func, bot) -> None:
+    """Выдаёт бесплатный триал новому пользователю бота сразу после регистрации.
+
+    Включается TRIAL_AUTO_ACTIVATE_ON_REGISTRATION. Идёт тем же путём, что диплинк
+    /start trial (_activate_pending_trial), поэтому и гейты те же: платный триал,
+    TRIAL_DISABLED_FOR и уже полученная подписка (подарок, кампания, купон) триал
+    не выдают. Вызывать после подарка и купона и до state.clear().
+    """
+    if not settings.TRIAL_AUTO_ACTIVATE_ON_REGISTRATION:
+        return
+    await state.update_data(pending_trial=True)
+    await _activate_pending_trial(db, state, user, answer_func, bot)
+    try:
+        await db.refresh(user, ['subscriptions'])
+    except Exception as refresh_error:
+        logger.error(
+            'Ошибка обновления подписок после автотриала',
+            telegram_id=getattr(user, 'telegram_id', None),
+            refresh_error=refresh_error,
+        )
+
+
 async def _activate_pending_trial(
     db: AsyncSession,
     state: FSMContext,
@@ -2534,6 +2556,8 @@ async def complete_registration_from_callback(callback: types.CallbackQuery, sta
             refresh_error=refresh_error,
         )
 
+    await _auto_activate_trial_after_registration(db, state, user, callback.message.answer, callback.bot)
+
     await state.clear()
 
     if campaign_message:
@@ -2920,6 +2944,8 @@ async def complete_registration(message: types.Message, state: FSMContext, db: A
             telegram_id=user.telegram_id,
             refresh_error=refresh_error,
         )
+
+    await _auto_activate_trial_after_registration(db, state, user, message.answer, message.bot)
 
     await state.clear()
 
