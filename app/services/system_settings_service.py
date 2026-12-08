@@ -1413,6 +1413,19 @@ class BotConfigurationService:
             'warning': 'Неверный формат будет проигнорирован при создании пользователя.',
             'dependencies': 'Активация триала и включенная интеграция с RemnaWave',
         },
+        'TRIAL_AUTO_ACTIVATE_ON_REGISTRATION': {
+            'description': (
+                'Выдавать бесплатный триал новому пользователю бота сразу после регистрации, '
+                'без кнопки «Попробовать бесплатно».'
+            ),
+            'format': 'Булево значение (да/нет).',
+            'example': 'false',
+            'warning': (
+                'Действует только на новых пользователей бота. Те же гейты, что у кнопки: платный триал, '
+                'TRIAL_DISABLED_FOR и уже полученная подписка (подарок, кампания, купон) триал не выдают.'
+            ),
+            'dependencies': 'TRIAL_DURATION_DAYS, TRIAL_DISABLED_FOR, TRIAL_PAYMENT_ENABLED',
+        },
         'TRIAL_LITE_ENABLED': {
             'description': (
                 'Лёгкий триал для аккаунтов без Telegram: короткая проверка с малым трафиком, '
